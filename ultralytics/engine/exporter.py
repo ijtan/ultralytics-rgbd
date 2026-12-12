@@ -97,7 +97,7 @@ from ultralytics.utils.torch_utils import (
 )
 
 
-N_CHANNELS = 3  # number of channels (3: RGB, 4: RGBA)
+N_CHANNELS = 4  # number of channels (3: RGB, 4: RGBA)
 
 
 def export_formats():

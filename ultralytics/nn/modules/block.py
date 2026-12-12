@@ -184,6 +184,7 @@ class C2(nn.Module):
         return self.cv2(torch.cat((self.m(a), b), 1))
 
 
+# NORMAL:
 class C2f(nn.Module):
     """Faster Implementation of CSP Bottleneck with 2 convolutions."""
 
@@ -208,6 +209,96 @@ class C2f(nn.Module):
         y = list(self.cv1(x).split((self.c, self.c), 1))
         y.extend(m(y[-1]) for m in self.m)
         return self.cv2(torch.cat(y, 1))
+
+# !!!!!!!!!!! DEPTH OVERRIDE !!!!!!!!!!!
+# class C2f(nn.Module):
+#     def __init__(self, c1, c2, n=1, shortcut=False, g=1, e=0.5):
+#         super().__init__()
+#         self.c = int(c2 * e)
+#         self.cv1 = Conv(c1, 2 * self.c, 1, 1)
+#         self.cv2 = Conv((2 + n) * self.c, c2, 1)
+#         self.m = nn.ModuleList(Bottleneck(self.c, self.c, shortcut, g, k=((3, 3), (3, 3)), e=1.0) for _ in range(n))
+#         self.alpha_upsample = nn.ConvTranspose2d(1, 1, 3, stride=2, padding=1, output_padding=1)
+#         self.alpha_merge = nn.Sequential(
+#             nn.Conv2d(4, 4, 1),
+#             nn.ReLU()
+#         )
+
+#     def forward(self, x):
+#         rgb = x[:, :3, :, :]
+#         alpha = x[:, 3:4, :, :]
+#         alpha = self.alpha_upsample(alpha)
+#         x_rgb_alpha = torch.cat((rgb, alpha), 1)
+#         x_rgb_alpha = self.alpha_merge(x_rgb_alpha)
+#         x = torch.cat((x_rgb_alpha, x[:, 4:, :, :]), 1)
+#         y = list(self.cv1(x).chunk(2, 1))
+#         y.extend(m(y[-1]) for m in self.m)
+#         return self.cv2(torch.cat(y, 1))
+
+
+# class C2f(nn.Module):
+#     """C2f, but merges alpha channel (depth) with RGB channels."""  
+    
+#     def __init__(self, c1, c2, n=1, shortcut=False, g=1, e=0.5):
+#         """Initialize CSP bottleneck layer with two convolutions with arguments ch_in, ch_out, number, shortcut, groups,
+#         expansion.
+#         """
+#         super().__init__()
+#         self.c = int(c2 * e)  # hidden channels
+#         self.cv1 = Conv(c1, 2 * self.c, 1, 1)
+#         self.cv2 = Conv((2 + n) * self.c, c2, 1)  # optional act=FReLU(c2)
+#         self.m = nn.ModuleList(Bottleneck(self.c, self.c, shortcut, g, k=((3, 3), (3, 3)), e=1.0) for _ in range(n))
+#         self.alpha_merge = nn.Conv2d(4, 4, 1)  # Conv layer to merge alpha into RGB
+
+#     def forward(self, x):
+#         """Forward pass through C2f layer."""
+#         rgb = x[:, :3, :, :]  # Extract RGB channels
+#         alpha = x[:, 3:4, :, :]  # Extract alpha channel
+#         alpha = F.interpolate(alpha, size=(x.size(2), x.size(3)), mode='bilinear', align_corners=False)  # Resize alpha to match image size
+#         x_rgb_alpha = torch.cat((rgb, alpha), 1)  # Merge alpha into RGB
+#         x_rgb_alpha = self.alpha_merge(x_rgb_alpha)  # Use conv layer to merge alpha into RGB
+#         x = torch.cat((x_rgb_alpha, x[:, 4:, :, :]), 1)  # Merge back with other channels
+#         y = list(self.cv1(x).chunk(2, 1))
+#         y.extend(m(y[-1]) for m in self.m)
+#         return self.cv2(torch.cat(y, 1))
+    
+#     def forward_split(self, x):
+#         """Forward pass using split instead of chunk."""
+#         rgb = x[:, :3, :, :]  # Extract RGB channels
+#         alpha = x[:, 3:4, :, :]  # Extract alpha channel
+#         alpha = F.interpolate(alpha, size=(x.size(2), x.size(3)), mode='bilinear', align_corners=False)  # Resize alpha to match image size
+#         x_rgb_alpha = torch.cat((rgb, alpha), 1)  # Merge alpha into RGB
+#         x_rgb_alpha = self.alpha_merge(x_rgb_alpha)  # Use conv layer to merge alpha into RGB
+#         x = torch.cat((x_rgb_alpha, x[:, 4:, :, :]), 1)  # Merge back with other channels
+#         y = list(self.cv1(x).split((self.c, self.c), 1))
+#         y.extend(m(y[-1]) for m in self.m)
+#         return self.cv2(torch.cat(y, 1))
+
+# class C2fDepthMerge(nn.Module):
+#     """Faster Implementation of CSP Bottleneck with 2 convolutions."""
+
+#     def __init__(self, c1, c2, n=1, shortcut=False, g=1, e=0.5):
+#         """Initialize CSP bottleneck layer with two convolutions with arguments ch_in, ch_out, number, shortcut, groups,
+#         expansion.
+#         """
+#         super().__init__()
+#         self.c = int(c2 * e)  # hidden channels
+#         self.cv1 = Conv(c1, 2 * self.c, 1, 1)
+#         self.cv2 = Conv((2 + n) * self.c, c2, 1)  # optional act=FReLU(c2)
+#         self.m = nn.ModuleList(Bottleneck(self.c, self.c, shortcut, g, k=(
+#             (3, 3), (3, 3)), e=1.0) for _ in range(n))
+
+#     def forward(self, x):
+#         """Forward pass through C2f layer."""
+#         y = list(self.cv1(x).chunk(2, 1))
+#         y.extend(m(y[-1]) for m in self.m)
+#         return self.cv2(torch.cat(y, 1))
+
+#     def forward_split(self, x):
+#         """Forward pass using split() instead of chunk()."""
+#         y = list(self.cv1(x).split((self.c, self.c), 1))
+#         y.extend(m(y[-1]) for m in self.m)
+#         return self.cv2(torch.cat(y, 1))
 
 
 class C3(nn.Module):

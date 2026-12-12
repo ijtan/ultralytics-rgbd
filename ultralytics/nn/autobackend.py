@@ -24,7 +24,7 @@ from ultralytics.utils.checks import (
 from ultralytics.utils.downloads import attempt_download_asset, is_url
 
 
-N_CHANNELS = 3  # RGB images
+N_CHANNELS = 4  # RGB images
 
 
 def check_class_names(names):

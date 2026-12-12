@@ -52,7 +52,7 @@ from ultralytics.utils.checks import check_imgsz, check_imshow
 from ultralytics.utils.files import increment_path
 from ultralytics.utils.torch_utils import select_device, smart_inference_mode
 
-N_CHANNELS = 3  # number of channels (3: RGB, 4: RGBA)
+N_CHANNELS = 4  # number of channels (3: RGB, 4: RGBA)
 
 
 STREAM_WARNING = """
@@ -293,7 +293,7 @@ class BasePredictor:
                 self.model.warmup(
                     imgsz=(
                         1 if self.model.pt or self.model.triton else self.dataset.bs,
-                        N_CHANNELS,
+                        3,
                         *self.imgsz,
                     )
                 )

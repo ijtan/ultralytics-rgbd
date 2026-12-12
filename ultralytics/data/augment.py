@@ -731,6 +731,9 @@ class LetterBox:
         border_img_array[top:top+img.shape[0], left:left+img.shape[1], :] = img
         
         img = border_img_array.astype(dtype)
+        
+        # img = cv2.copyMakeBorder(img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(114, 114, 114, 114))
+
                                 
         if labels.get('ratio_pad'):
             labels['ratio_pad'] = (labels['ratio_pad'], (left, top))  # for evaluation
@@ -838,17 +841,19 @@ class Albumentations:
             check_version(A.__version__, '1.0.3', hard=True)  # version requirement
 
             T = [
-                A.Blur(p=0.01),
-                A.MedianBlur(p=0.01),
-                # A.ToGray(p=0.01),
-                A.CLAHE(p=0.01),
-                A.RandomBrightnessContrast(p=0.0),
-                A.RandomGamma(p=0.0),
-                A.ImageCompression(quality_lower=75, p=0.0)]  # transforms
+                # A.Blur(p=0.01),
+                # A.MedianBlur(p=0.01),
+                # # A.ToGray(p=0.01),
+                # A.CLAHE(p=0.01),
+                # A.RandomBrightnessContrast(p=0.0),
+                # A.RandomGamma(p=0.0),
+                # A.ImageCompression(quality_lower=75, p=0.0)]  # transforms
+            ]
             self.transform = A.Compose(T, bbox_params=A.BboxParams(format='yolo', label_fields=['class_labels']))
 
             LOGGER.info(prefix + ', '.join(f'{x}'.replace('always_apply=False, ', '') for x in T if x.p))
         except ImportError:  # package not installed, skip
+            raise ImportError(f'{prefix}install package with `pip install albumentations`')
             pass
         except Exception as e:
             LOGGER.info(f'{prefix}{e}')
@@ -981,11 +986,12 @@ def v8_transforms(dataset, imgsz, hyp, stretch=False):
 
     return Compose([
         pre_transform,
-        MixUp(dataset, pre_transform=pre_transform, p=hyp.mixup),
-        Albumentations(p=1.0),
-        RandomHSV(hgain=hyp.hsv_h, sgain=hyp.hsv_s, vgain=hyp.hsv_v),
-        RandomFlip(direction='vertical', p=hyp.flipud),
-        RandomFlip(direction='horizontal', p=hyp.fliplr, flip_idx=flip_idx)])  # transforms
+        # MixUp(dataset, pre_transform=pre_transform, p=hyp.mixup),
+        # Albumentations(p=1.0),
+        # # RandomHSV(hgain=hyp.hsv_h, sgain=hyp.hsv_s, vgain=hyp.hsv_v),
+        # RandomFlip(direction='vertical', p=hyp.flipud),
+        # RandomFlip(direction='horizontal', p=hyp.fliplr, flip_idx=flip_idx)
+        ])  # transforms
 
 
 # Classification augmentations -----------------------------------------------------------------------------------------
@@ -1018,6 +1024,7 @@ def classify_albumentations(
         auto_aug=False,
 ):
     """YOLOv8 classification Albumentations (optional, only used if package is installed)."""
+    print('running classify_albumentations')
     prefix = colorstr('albumentations: ')
     try:
         import albumentations as A
