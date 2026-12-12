@@ -335,7 +335,7 @@ class ClassificationDataset(torchvision.datasets.ImageFolder):
         else:  # read image
             im = cv2.imread(f, cv2.IMREAD_UNCHANGED)  # BGR
         if self.album_transforms:
-            sample = self.album_transforms(image=cv2.cvtColor(im, cv2.COLOR_BGR2RGB))[
+            sample = self.album_transforms(image=cv2.cvtColor(im, cv2.COLOR_BGRA2BGRA))[
                 "image"
             ]
         else:

@@ -37,8 +37,8 @@ from ultralytics.utils.torch_utils import (
     smart_inference_mode,
 )
 
-
-N_CHANNELS = 3  # number of channels (3: RGB, 4: RGBA)
+import os
+N_CHANNELS = os.environ.get('ULTRALYTICS_TRAINING_CHANNELS', 3)   # number of channels (3: RGB, 4: RGBA)
 
 
 class BaseValidator:
@@ -181,7 +181,7 @@ class BaseValidator:
 
             model.eval()
             model.warmup(
-                imgsz=(1 if pt else self.args.batch, N_CHANNELS, imgsz, imgsz)
+                imgsz=(1 if pt else self.args.batch, 4, imgsz, imgsz)
             )  # warmup
 
         self.run_callbacks("on_val_start")

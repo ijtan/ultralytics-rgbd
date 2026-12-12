@@ -443,7 +443,7 @@ class BaseTrainer:
 
         Returns None if data format is not recognized.
         """
-        return data['train'], data.get('val') or data.get('test')
+        return data['train'], data['val']
 
     def setup_model(self):
         """Load/create/download model for any task."""

@@ -10,6 +10,8 @@ from ultralytics.hub.utils import HUB_WEB_ROOT
 from ultralytics.nn.tasks import attempt_load_one_weight, guess_model_task, nn, yaml_model_load
 from ultralytics.utils import ASSETS, DEFAULT_CFG_DICT, LOGGER, RANK, callbacks, checks, emojis, yaml_load
 
+import os
+
 
 class Model(nn.Module):
     """
@@ -143,13 +145,16 @@ class Model(nn.Module):
         """
         suffix = Path(weights).suffix
         if suffix == '.pt':
+            print('Attempt Loading model weights from .pt file:',weights)
             self.model, self.ckpt = attempt_load_one_weight(weights)
             self.task = self.model.args['task']
             self.overrides = self.model.args = self._reset_ckpt_args(self.model.args)
             self.ckpt_path = self.model.pt_path
         else:
+            print('Loading model weights from .yaml file:',weights)
             weights = checks.check_file(weights)
             self.model, self.ckpt = weights, None
+            print('Model:',self.model)
             self.task = task or guess_model_task(weights)
             self.ckpt_path = weights
         self.overrides['model'] = weights
@@ -325,6 +330,8 @@ class Model(nn.Module):
         checks.check_pip_update_available()
 
         overrides = yaml_load(checks.check_yaml(kwargs['cfg'])) if kwargs.get('cfg') else self.overrides
+        
+        
         custom = {'data': DEFAULT_CFG_DICT['data'] or TASK2DATA[self.task]}  # method defaults
         args = {**overrides, **custom, **kwargs, 'mode': 'train'}  # highest priority args on the right
         if args.get('resume'):

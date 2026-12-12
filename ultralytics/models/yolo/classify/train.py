@@ -49,7 +49,11 @@ class ClassificationTrainer(BaseTrainer):
             model.load(weights)
 
         for m in model.modules():
+            print('Loading Module:',m)
+            print('Module has parameters:',hasattr(m, 'reset_parameters'))
+            print('Arg for pretrained:',self.args.pretrained)
             if not self.args.pretrained and hasattr(m, 'reset_parameters'):
+                print(f'Reset parameters of {m}')
                 m.reset_parameters()
             if isinstance(m, torch.nn.Dropout) and self.args.dropout:
                 m.p = self.args.dropout  # set dropout
@@ -65,10 +69,12 @@ class ClassificationTrainer(BaseTrainer):
         model, ckpt = str(self.model), None
         # Load a YOLO model locally, from torchvision, or from Ultralytics assets
         if model.endswith('.pt'):
+            print('Loading model from .pt file:',model)
             self.model, ckpt = attempt_load_one_weight(model, device='cpu')
             for p in self.model.parameters():
                 p.requires_grad = True  # for training
         elif model.split('.')[-1] in ('yaml', 'yml'):
+            print('Loading model from .yaml file:',model)
             self.model = self.get_model(cfg=model)
         elif model in torchvision.models.__dict__:
             self.model = torchvision.models.__dict__[model](weights='IMAGENET1K_V1' if self.args.pretrained else None)

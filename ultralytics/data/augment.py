@@ -4,6 +4,7 @@ import math
 import random
 from copy import deepcopy
 
+import os
 import cv2
 import numpy as np
 import torch
@@ -723,14 +724,22 @@ class LetterBox:
             img = cv2.resize(img, new_unpad, interpolation=cv2.INTER_LINEAR)
         top, bottom = int(round(dh - 0.1)) if self.center else 0, int(round(dh + 0.1))
         left, right = int(round(dw - 0.1)) if self.center else 0, int(round(dw + 0.1))
-        # img = cv2.copyMakeBorder(img, top, bottom, left, right, cv2.BORDER_CONSTANT,
-                                #  value=(114, 114, 114))  # add border
-                                
-        border_img_array = np.full((img.shape[0]+top+bottom,img.shape[1]+left+right,img.shape[2]), 114, dtype=dtype).astype(dtype)
         
-        border_img_array[top:top+img.shape[0], left:left+img.shape[1], :] = img
+        N_CHANNELS = os.environ.get('ULTRALYTICS_TRAINING_CHANNELS', 3) 
         
-        img = border_img_array.astype(dtype)
+        if N_CHANNELS == 3:
+            
+            img = cv2.copyMakeBorder(img, top, bottom, left, right, cv2.BORDER_CONSTANT,
+                                     value=(114, 114, 114))  # add border
+            
+        else:
+            
+                                    
+            border_img_array = np.full((img.shape[0]+top+bottom,img.shape[1]+left+right,img.shape[2]), 114, dtype=dtype).astype(dtype)
+            
+            border_img_array[top:top+img.shape[0], left:left+img.shape[1], :] = img
+            
+            img = border_img_array.astype(dtype)
                                 
         if labels.get('ratio_pad'):
             labels['ratio_pad'] = (labels['ratio_pad'], (left, top))  # for evaluation
@@ -841,8 +850,8 @@ class Albumentations:
                 A.Blur(p=0.01),
                 A.MedianBlur(p=0.01),
                 # A.ToGray(p=0.01),
-                A.CLAHE(p=0.01),
-                A.RandomBrightnessContrast(p=0.0),
+                # A.CLAHE(p=0.01),
+                # A.RandomBrightnessContrast(p=0.0),
                 A.RandomGamma(p=0.0),
                 A.ImageCompression(quality_lower=75, p=0.0)]  # transforms
             self.transform = A.Compose(T, bbox_params=A.BboxParams(format='yolo', label_fields=['class_labels']))
@@ -983,7 +992,7 @@ def v8_transforms(dataset, imgsz, hyp, stretch=False):
         pre_transform,
         MixUp(dataset, pre_transform=pre_transform, p=hyp.mixup),
         Albumentations(p=1.0),
-        RandomHSV(hgain=hyp.hsv_h, sgain=hyp.hsv_s, vgain=hyp.hsv_v),
+        # RandomHSV(hgain=hyp.hsv_h, sgain=hyp.hsv_s, vgain=hyp.hsv_v),
         RandomFlip(direction='vertical', p=hyp.flipud),
         RandomFlip(direction='horizontal', p=hyp.fliplr, flip_idx=flip_idx)])  # transforms
 

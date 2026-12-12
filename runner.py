@@ -1,6 +1,8 @@
 # import torch
 # torch.cuda.set_device(0)  # Set to your desired GPU number
 from ultralytics import YOLO
+import wandb
+wandb.login('must',"875950208b1801d5ee0ea5b4bb56dfa8836d8f91")
 
 
 # build a new model from scratch
@@ -10,14 +12,14 @@ if __name__ == "__main__":
     model = YOLO("yolov8-rgb.yaml")
     # Use the model
     res = 1024
-    batch_size = 8
+    batch_size = 2
     model.train(
-        data="AmphoraDepthGRNoCc.yaml",
+        data="AmphoraRGB_NoCC.yaml",
         epochs=300,
         imgsz=res,
         resume=False,
         batch=batch_size,  # train 300 epochs
-        name="DepthGR-NoAugments-NoCC-1024_batch8__",
+        name=f"RGB-NoAugments-NoCC-{res}_batch{batch_size}_scaleX_uni__",
         augment=True,
     )
     metrics = model.val()  # evaluate model performance on the validation set

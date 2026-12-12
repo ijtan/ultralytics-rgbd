@@ -212,7 +212,7 @@ class Tuner:
                 best_metrics = {k: round(v, 5) for k, v in metrics.items()}
                 for ckpt in weights_dir.glob('*.pt'):
                     shutil.copy2(ckpt, self.tune_dir / 'weights')
-            elif cleanup:
+            elif cleanup and os.path.exists(ckpt_file):
                 shutil.rmtree(ckpt_file.parent)  # remove iteration weights/ dir to reduce storage space
 
             # Plot tune results

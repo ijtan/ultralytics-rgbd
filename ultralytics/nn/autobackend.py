@@ -22,9 +22,9 @@ from ultralytics.utils.checks import (
     check_yaml,
 )
 from ultralytics.utils.downloads import attempt_download_asset, is_url
+import os
 
-
-N_CHANNELS = 3  # RGB images
+N_CHANNELS = os.environ.get('ULTRALYTICS_TRAINING_CHANNELS', 3)   # RGB images
 
 
 def check_class_names(names):

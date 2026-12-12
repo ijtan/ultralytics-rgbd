@@ -2,6 +2,7 @@
 
 from ultralytics.utils import SETTINGS, TESTS_RUNNING
 from ultralytics.utils.torch_utils import model_info_for_loggers
+import os
 
 try:
     assert not TESTS_RUNNING  # do not log pytest
@@ -107,7 +108,15 @@ def _log_plots(plots, step):
 
 def on_pretrain_routine_start(trainer):
     """Initiate and start project if module is present."""
-    wb.run or wb.init(project=trainer.args.project or 'YOLOv8', name=trainer.args.name, config=vars(trainer.args))
+    train_args = vars(trainer.args)
+    
+    argsCopy = train_args.copy()
+
+    envCheck = os.environ.get('ULTRALYTICS_TRAINING_CHANNELS', 3)
+    argsCopy['channels'] = envCheck if envCheck else 3
+
+    wb.run or wb.init(project=trainer.args.project or 'YOLOv8',
+                      name=trainer.args.name, config=argsCopy)
 
 
 def on_fit_epoch_end(trainer):
